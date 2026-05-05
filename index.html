@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Training: Sử dụng ChatGPT Plus cá nhân hiệu quả</title>
+  <meta name="description" content="Website training nội bộ về cách sử dụng ChatGPT Plus cá nhân hiệu quả trong công việc." />
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #fffaf1;
+      --surface-2: #ffffff;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --line: #e7dfd0;
+      --brand: #111827;
+      --accent: #d97706;
+      --accent-soft: #fff3d7;
+      --green-soft: #eaf7ef;
+      --blue-soft: #eaf2ff;
+      --red-soft: #fff0ef;
+      --shadow: 0 18px 50px rgba(31, 41, 55, 0.08);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --sidebar: 320px;
+      --topbar: 68px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(217, 119, 6, 0.11), transparent 36rem),
+        linear-gradient(180deg, #f7f3ea 0%, var(--bg) 42%, #f4f1ea 100%);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .reading-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 1000;
+      width: 100%;
+      height: 4px;
+      background: transparent;
+    }
+
+    .reading-progress span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f59e0b, #111827);
+      transition: width 0.12s linear;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: var(--sidebar) minmax(0, 1fr);
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 28px 22px;
+      border-right: 1px solid var(--line);
+      background: rgba(255, 250, 241, 0.88);
+      backdrop-filter: blur(18px);
+      overflow: auto;
+    }
+
+    .brand {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 15px;
+      display: grid;
+      place-items: center;
+      background: var(--brand);
+      color: #fff;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      box-shadow: 0 10px 30px rgba(17, 24, 39, 0.18);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .search-box {
+      position: relative;
+      margin-bottom: 18px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 12px 14px 12px 40px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+      color: var(--ink);
+      outline: none;
+      font-size: 14px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+    }
+
+    .nav-group-title {
+      margin: 20px 0 8px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .nav {
+      display: grid;
+      gap: 5px;
+    }
+
+    .nav a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      color: #374151;
+      font-size: 14px;
+      transition: 0.18s ease;
+    }
+
+    .nav a:hover,
+    .nav a.active {
+      background: var(--accent-soft);
+      color: #92400e;
+    }
+
+    .nav-num {
+      display: inline-grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 8px;
+      background: rgba(17, 24, 39, 0.08);
+      font-size: 11px;
+      font-weight: 800;
+      flex: 0 0 auto;
+    }
+
+    .main {
+      min-width: 0;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      height: var(--topbar);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 250, 241, 0.9);
+      backdrop-filter: blur(18px);
+    }
+
+    .menu-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .content {
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 48px 0 96px;
+    }
+
+    .hero {
+      padding: 54px;
+      border: 1px solid var(--line);
+      border-radius: 32px;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.82), rgba(255, 250, 241, 0.9)),
+        radial-gradient(circle at top right, rgba(217, 119, 6, 0.16), transparent 26rem);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #92400e;
+      font-weight: 800;
+      font-size: 13px;
+      margin-bottom: 20px;
+    }
+
+    .hero h2 {
+      margin: 0;
+      max-width: 820px;
+      font-size: clamp(38px, 6vw, 76px);
+      line-height: 0.95;
+      letter-spacing: -0.065em;
+    }
+
+    .hero p {
+      margin: 24px 0 0;
+      max-width: 760px;
+      font-size: 19px;
+      color: #4b5563;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      font-weight: 800;
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .stat {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: rgba(255,255,255,0.72);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 28px;
+      letter-spacing: -0.05em;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    section {
+      scroll-margin-top: 90px;
+      margin-top: 42px;
+    }
+
+    .section-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.78);
+      box-shadow: 0 8px 30px rgba(31, 41, 55, 0.04);
+      padding: 34px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .section-index {
+      width: 42px;
+      height: 42px;
+      flex: 0 0 auto;
+      border-radius: 15px;
+      display: grid;
+      place-items: center;
+      background: var(--brand);
+      color: #fff;
+      font-weight: 900;
+    }
+
+    .section-head h3 {
+      margin: 0;
+      font-size: clamp(26px, 3vw, 40px);
+      line-height: 1.08;
+      letter-spacing: -0.045em;
+    }
+
+    .section-head p {
+      margin: 7px 0 0;
+      color: var(--muted);
+    }
+
+    h4 {
+      margin: 28px 0 10px;
+      font-size: 21px;
+      letter-spacing: -0.02em;
+    }
+
+    h5 {
+      margin: 22px 0 8px;
+      font-size: 17px;
+      letter-spacing: -0.01em;
+    }
+
+    p { margin: 10px 0; }
+
+    ul, ol { padding-left: 22px; }
+    li { margin: 6px 0; }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .mini-card {
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface-2);
+    }
+
+    .mini-card h4, .mini-card h5 {
+      margin-top: 0;
+    }
+
+    .callout {
+      margin: 20px 0;
+      padding: 18px 20px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: var(--accent-soft);
+    }
+
+    .callout.green { background: var(--green-soft); }
+    .callout.blue { background: var(--blue-soft); }
+    .callout.red { background: var(--red-soft); }
+
+    .quote {
+      padding: 22px;
+      border-left: 5px solid var(--accent);
+      border-radius: 18px;
+      background: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      color: #374151;
+    }
+
+    pre {
+      overflow-x: auto;
+      padding: 18px;
+      border-radius: 18px;
+      border: 1px solid #ded6c9;
+      background: #111827;
+      color: #f9fafb;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    code {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fff;
+      margin: 16px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 620px;
+    }
+
+    th, td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+    }
+
+    th {
+      background: #fbf7ef;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #6b7280;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .tag {
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--line);
+      color: #4b5563;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .footer {
+      margin-top: 56px;
+      padding: 28px;
+      text-align: center;
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+    }
+
+    .hidden-by-search {
+      display: none !important;
+    }
+
+    .mobile-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.42);
+      z-index: 920;
+      display: none;
+    }
+
+    @media (max-width: 980px) {
+      .app { grid-template-columns: 1fr; }
+      .topbar { display: flex; }
+      .sidebar {
+        position: fixed;
+        z-index: 950;
+        width: min(88vw, 340px);
+        transform: translateX(-105%);
+        transition: transform 0.22s ease;
+      }
+      body.sidebar-open .sidebar { transform: translateX(0); }
+      body.sidebar-open .mobile-overlay { display: block; }
+      .content {
+        width: min(100% - 28px, 960px);
+        padding-top: 28px;
+      }
+      .hero { padding: 34px 24px; border-radius: 24px; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .grid.two, .grid.three { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      .sidebar, .topbar, .reading-progress, .hero-actions, .mobile-overlay { display: none !important; }
+      .app { display: block; }
+      body { background: #fff; }
+      .content { width: 100%; padding: 0; }
+      .section-card, .hero { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="reading-progress"><span id="readingProgress"></span></div>
+  <div class="mobile-overlay" id="mobileOverlay"></div>
+
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">AI</div>
+        <div>
+          <h1>ChatGPT Plus Training</h1>
+          <p>Hướng dẫn sử dụng cá nhân hiệu quả</p>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 21l-4.3-4.3m1.3-5.2a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="searchInput" type="search" placeholder="Tìm nhanh trong tài liệu..." />
+      </div>
+
+      <div class="nav-group-title">Tổng quan</div>
+      <nav class="nav">
+        <a href="#home"><span class="nav-num">0</span>Trang đầu</a>
+        <a href="#muc-tieu"><span class="nav-num">I</span>Mục tiêu</a>
+        <a href="#nhan-thuc"><span class="nav-num">II</span>Nhận thức cốt lõi</a>
+        <a href="#nguyen-tac"><span class="nav-num">III</span>Nguyên tắc hiệu quả</a>
+      </nav>
+
+      <div class="nav-group-title">4 trụ cột</div>
+      <nav class="nav">
+        <a href="#custom-gpt"><span class="nav-num">1</span>Custom GPT</a>
+        <a href="#prompt"><span class="nav-num">2</span>Chuẩn hóa prompt</a>
+        <a href="#workflow"><span class="nav-num">3</span>Workflow</a>
+        <a href="#thinking-partner"><span class="nav-num">4</span>Thinking Partner</a>
+      </nav>
+
+      <div class="nav-group-title">Ứng dụng</div>
+      <nav class="nav">
+        <a href="#quy-trinh"><span class="nav-num">V</span>Quy trình mẫu</a>
+        <a href="#prompt-mau"><span class="nav-num">VI</span>Prompt dùng ngay</a>
+        <a href="#kiem-soat"><span class="nav-num">VII</span>Kiểm soát output</a>
+        <a href="#loi-tranh"><span class="nav-num">VIII</span>Lỗi cần tránh</a>
+        <a href="#thu-vien"><span class="nav-num">IX</span>Thư viện prompt</a>
+        <a href="#team"><span class="nav-num">X</span>Ứng dụng trong team</a>
+        <a href="#checklist"><span class="nav-num">XI</span>Checklist</a>
+        <a href="#tong-ket"><span class="nav-num">XII</span>Công thức & kết luận</a>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="menu-btn" id="menuBtn">☰ Menu</button>
+        <strong>ChatGPT Plus Training</strong>
+      </header>
+
+      <div class="content">
+        <section class="hero" id="home">
+          <div class="eyebrow">Tài liệu training nội bộ</div>
+          <h2>Sử dụng ChatGPT Plus cá nhân hiệu quả trong công việc</h2>
+          <p>Biến ChatGPT từ công cụ hỏi đáp thành hệ thống trợ lý AI cá nhân: biết viết, phân tích, phản biện, chuẩn hóa quy trình và hỗ trợ team làm việc nhất quán hơn.</p>
+          <div class="hero-actions">
+            <a class="btn primary" href="#muc-tieu">Bắt đầu học</a>
+            <a class="btn" href="#prompt-mau">Xem prompt mẫu</a>
+            <button class="btn" onclick="window.print()">In / lưu PDF</button>
+          </div>
+          <div class="stats">
+            <div class="stat"><strong>4</strong><span>Trụ cột sử dụng</span></div>
+            <div class="stat"><strong>6</strong><span>Bước workflow mẫu</span></div>
+            <div class="stat"><strong>10</strong><span>Câu hỏi checklist</span></div>
+            <div class="stat"><strong>Team</strong><span>Dễ chia sẻ & training</span></div>
+          </div>
+        </section>
+
+        <section id="muc-tieu" class="section-card searchable">
+          <div class="section-head">
+            <div class="section-index">I</div>
+            <div>
+              <h3>Mục tiêu tài liệu</h3>
+              <p>Tài liệu này giúp người dùng hiểu đúng và khai thác ChatGPT Plus như một công cụ làm việc thực tế.</p>
+            </div>
+          </div>
+          <div class="grid two">
+            <div class="mini-card">
+              <h4>Người học sẽ biết</h4>
+              <ul>
+                <li>Hiểu đúng bản chất của ChatGPT Plus cá nhân.</li>
+                <li>Sử dụng ChatGPT như công cụ làm việc, không chỉ là công cụ hỏi đáp.</li>
+                <li>Chuẩn hóa cách đặt yêu cầu để nhận kết quả ổn định hơn.</li>
+                <li>Tạo quy trình làm việc cá nhân với AI.</li>
+                <li>Tối ưu chất lượng nội dung, phân tích và tư duy.</li>
+              </ul>
+            </div>
+            <div class="mini-card">
+              <h4>Kết quả kỳ vọng</h4>
+              <p>Sau training, mỗi thành viên có thể dùng ChatGPT để viết, phân tích, tóm tắt, phản biện và kiểm soát chất lượng output theo một chuẩn chung.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="nhan-thuc" class="section-card searchable">
+          <div class="section-head">
+            <div class="section-index">II</div>
+            <div>
+              <h3>Nhận thức cốt lõi</h3>
+              <p>Dùng ChatGPT hiệu quả bắt đầu từ việc hiểu đúng vai trò của công cụ.</p>
+            </div>
+          </div>
+
+          <h4>1. ChatGPT Plus cá nhân là gì?</h4>
+          <div class="quote">ChatGPT Plus là một trợ lý AI cá nhân có khả năng hỗ trợ viết, phân tích, tổng hợp, phản biện, lập kế hoạch và xử lý công việc lặp lại.</div>
+
+          <h4>2. Sai lầm phổ biến khi sử dụng ChatGPT</h4>
+          <div class="grid two">
+            <div class="callout red">
+              <h5>Thói quen chưa hiệu quả</h5>
+              <ul>
+                <li>Chỉ hỏi các câu đơn lẻ.</li>
+                <li>Dùng ChatGPT như công cụ tra cứu thông tin.</li>
+                <li>Không cung cấp đủ ngữ cảnh.</li>
+                <li>Không quy định rõ giọng văn, độ dài, cấu trúc đầu ra.</li>
+                <li>Không lưu lại prompt tốt để tái sử dụng.</li>
+                <li>Không kiểm tra, chỉnh sửa hoặc phản biện lại kết quả.</li>
+              </ul>
+            </div>
+            <div class="callout green">
+              <h5>Cách hiểu đúng</h5>
+              <ul>
+                <li>Trợ lý viết nội dung.</li>
+                <li>Trợ lý phân tích.</li>
+                <li>Trợ lý phản biện.</li>
+                <li>Trợ lý hệ thống hóa thông tin.</li>
+                <li>Trợ lý tạo quy trình làm việc cá nhân.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section id="nguyen-tac" class="section-card searchable">
+          <div class="section-head">
+            <div class="section-index">III</div>
+            <div>
+              <h3>Nguyên tắc sử dụng hiệu quả</h3>
+              <p>Prompt tốt không chỉ là câu hỏi hay, mà là yêu cầu có đủ bối cảnh, vai trò, nhiệm vụ và tiêu chuẩn đầu ra.</p>
+            </div>
+          </div>
+
+          <div class="grid two">
+            <div class="mini-card">
+              <h4>1. Cung cấp đủ ngữ cảnh</h4>
+              <p>ChatGPT trả lời tốt hơn khi người dùng nói rõ:</p>
+              <ul>
+                <li>Đang làm việc gì.</li>
+                <li>Mục tiêu của đầu ra là gì.</li>
+                <li>Đối tượng đọc là ai.</li>
+                <li>Văn phong, độ dài, cấu trúc mong muốn.</li>
+                <li>Điều cần tránh.</li>
+              </ul>
+            </div>
+            <div class="mini-card">
+              <h4>2. Giao vai trò rõ ràng</h4>
+              <p>Thay vì chỉ yêu cầu viết, hãy giao vai trò cụ thể:</p>
+              <ul>
+                <li>Chuyên gia phân tích truyền thông chính sách.</li>
+                <li>Biên tập viên viết báo cáo nội bộ.</li>
+                <li>Cố vấn chiến lược nội dung.</li>
+              </ul>
+            </div>
+          </div>
+
+          <h4>Ví dụ: chưa tốt và tốt hơn</h4>
+          <div class="grid two">
+            <div>
+              <h5>Chưa tốt</h5>
+              <pre><code>Viết giúp tôi một đoạn phân tích.</code></pre>
+            </div>
+            <div>
+              <h5>Tốt hơn</h5>
+              <pre><code>Viết giúp tôi một đoạn phân tích khoảng 250 từ về tình hình tư tưởng người dân trong dịp nghỉ lễ 30/4.
+Giọng văn cần khách quan, chặt chẽ, có định hướng tích cực.
+Đối tượng đọc là cán bộ nội bộ.
+Không viết quá cảm tính, không dùng khẩu hiệu.</code></pre>
+            </div>
+          </div>
+
+          <h4>3. Yêu cầu format đầu ra cụ thể</h4>
+          <pre><code>Trình bày theo 4 phần:
+1. Bối cảnh
+2. Vấn đề chính
+3. Phân tích nguyên nhân
+4. Nhận định kết luận</code></pre>
+
+          <h4>4. Không hỏi quá chung chung</h4>
+          <div class="grid two">
+            <div>
+              <h5>Chưa tốt</h5>
+              <pre><code>Phân tích tình hình xã hội hiện nay.</code></pre>
+            </div>
+            <div>
+              <h5>Tốt hơn</h5>
+              <pre><code>Phân tích tình hình tư tưởng xã hội tại Việt Nam trong bối cảnh thế giới nhiều biến động.
+Tập trung vào các yếu tố:
+- Tâm lý người dân sau các dịp lễ lớn
+- Tác động của kinh tế, truyền thông, mạng xã hội
+- Xu hướng tin tưởng, kỳ vọng và băn khoăn trong dư luận
+Viết theo giọng văn báo cáo nội bộ.</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <section id="custom-gpt" class="section-card searchable">
+          <div class="section-head">
+            <div class="section-index">1</div>
+            <div>
+              <h3>Trụ cột 1: Custom GPT</h3>
+              <p>Tạo trợ lý ChatGPT được tùy chỉnh cho một mục đích cụ thể để không phải hướng dẫn lại từ đầu mỗi lần.</p>
+            </div>
+          </div>
+
+          <div class="grid three">
+            <div class="mini-card"><h4>Vai trò cố định</h4><p>GPT luôn hiểu mình đang đóng vai gì.</p></div>
+            <div class="mini-card"><h4>Cách viết cố định</h4><p>Giữ chất lượng và phong cách đầu ra ổn định.</p></div>
+            <div class="mini-card"><h4>Format quen thuộc</h4><p>Tiết kiệm thời gian chỉnh sửa và chuẩn hóa trong team.</p></div>
+          </div>
+
+          <h4>Nên tạo bao nhiêu Custom GPT?</h4>
+          <p>Không nên tạo quá nhiều. Gợi ý bắt đầu với 3 đến 5 Custom GPT chính:</p>
+          <ol>
+            <li>GPT viết nội dung.</li>
+            <li>GPT phân tích tình hình.</li>
+            <li>GPT soạn thảo văn bản.</li>
+            <li>GPT phản biện và kiểm tra logic.</li>
+            <li>GPT tóm tắt tài liệu.</li>
+          </ol>
+
+          <h4>Cấu trúc hướng dẫn cho một Custom GPT</h4>
+          <pre><code>Vai trò:
+Bạn là ai?
+
+Nhiệm vụ chính:
+Bạn hỗ trợ tôi làm gì?
+
+Nguyên tắc xử lý:
+Bạn phải tuân thủ những quy tắc nào?
+
+Văn phong:
+Bạn viết theo giọng nào?
+
+Format đầu ra:
+Bạn trình bày kết quả ra sao?
+
+Điều cần tránh:
+Bạn không được làm gì?</code></pre>
+
+          <h4>Ví dụ hướng dẫn cho Custom GPT viết nội dung</h4>
+          <pre><code>Vai trò:
+Bạn là trợ lý biên tập nội dung chuyên viết các bài phân tích chính luận, báo cáo nội bộ và tài liệu định hướng.
+
+Nhiệm vụ:
+Hỗ trợ tôi viết, chỉnh sửa, nâng cấp và tái cấu trúc nội dung.
+
+Văn phong:
+Trang trọng, chặt chẽ, rõ ý, có tính phân tích, không sáo rỗng.
+
+Nguyên tắc:
+- Luôn ưu tiên lập luận logic.
+- Không viết quá cảm tính.
+- Không dùng khẩu hiệu.
+- Không đưa thông tin chưa chắc chắn như sự thật.
+- Khi cần, hãy đề xuất cấu trúc trước khi viết.
+
+Format:
+Tùy nhiệm vụ, nhưng ưu tiên trình bày rõ ràng theo đoạn, mục hoặc gạch đầu dòng.</code></pre>
+        </section>
+
+        <section id="prompt" class="section-card searchable">
+          <div class="section-head">
+            <div class="section-index">2</div>
+            <div>
+              <h3>Trụ cột 2: Chuẩn hóa prompt</h3>
+              <p>Prompt càng rõ, kết quả càng sát nhu cầu. Prompt chuẩn giúp team làm việc ổn định hơn.</p>
+            </div>
+          </div>
+
+          <h4>Công thức prompt cơ bản</h4>
+          <pre><code>Bối cảnh:
+[Mô tả tình huống]
+
+Vai trò:
+[Yêu cầu ChatGPT đóng vai ai]
+
+Nhiệm vụ:
+[Yêu cầu cụ thể cần thực hiện]
+
+Yêu cầu:
+[Các tiêu chí cần tuân thủ]
+
+Format:
+[Cấu trúc đầu ra mong muốn]
+
+Điều cần tránh:
+[Các lỗi không được mắc]</code></pre>
+
+          <h4>Ví dụ prompt phân tích</h4>
+          <pre><code>Bối cảnh:
+Tôi cần viết một đoạn phân tích phục vụ tài liệu nội bộ.
+
+Vai trò:
+Hãy đóng vai chuyên gia phân tích chính sách và truyền thông xã hội.
+
+Nhiệm vụ:
+Phân tích tình hình tư tưởng người dân Việt Nam trong dịp nghỉ lễ 30/4.
+
+Yêu cầu:
+- Giọng văn khách quan, chặt chẽ.
+- Có bối cảnh thế giới nhiều biến động.
+- Nhấn mạnh sự ổn định, niềm tin và kỳ vọng xã hội.
+- Không viết theo kiểu khẩu hiệu.
+
+Format:
+Viết thành một đoạn văn khoảng 250 đến 300 từ.</code></pre>
+
+          <h4>Ví dụ prompt chỉnh sửa văn bản</h4>
+          <pre><code>Tôi sẽ cung cấp một đoạn văn bản thô.
+Hãy chỉnh sửa theo yêu cầu sau:
+
+Vai trò:
+Biên tập viên văn bản chính luận.
+
+Nhiệm vụ:
+Nâng cấp đoạn văn để rõ ý, mạch lạc và sắc hơn.
+
+Yêu cầu:
+- Giữ nguyên tinh thần chính.
+- Không làm thay đổi quan điểm.
+- Giảm câu dài, câu rườm rà.
+- Tăng tính phân tích.
+- Tránh văn phong hô hào.
+
+Format:
+Trả về 2 phần:
+1. Bản viết lại
+2. Những điểm đã cải thiện</code></pre>
+        </section>
+
+        <section id="workflow" class="section-card searchable">
+          <div class="section-head">
+            <div class="section-index">3</div>
+            <div>
+              <h3>Trụ cột 3: Workflow</h3>
+              <p>Thay vì hỏi từng câu rời rạc, hãy thiết kế quy trình rõ ràng để ChatGPT xử lý theo chuỗi.</p>
+            </div>
+          </div>
+
+          <div class="grid two">
+            <div class="callout red">
+              <h4>Sai cách</h4>
+              <pre><code>Bước 1: Viết giúp tôi đoạn này.
+Bước 2: Sửa lại.
+Bước 3: Làm hay hơn.
+Bước 4: Thêm ý.
+Bước 5: Rút gọn.</code></pre>
+              <p>Cách này dễ làm mất mạch nội dung và tốn thời gian.</p>
+            </div>
+            <div class="callout green">
+              <h4>Đúng cách</h4>
+              <pre><code>Hãy thực hiện theo 5 bước:
+1. Phân tích vấn đề.
+2. Rút ra 3 luận điểm chính.
+3. Đề xuất cấu trúc đoạn văn.
+4. Viết thành đoạn hoàn chỉnh khoảng 300 từ.
+5. Tự kiểm tra lại để bảo đảm văn phong khách quan, chặt chẽ.</code></pre>
+            </div>
+          </div>
+
+          <h4>Ví dụ workflow viết bài phân tích</h4>
+          <pre><code>Nhiệm vụ:
+Viết một đoạn phân tích về tâm lý người dân Việt Nam trong bối cảnh thế giới nhiều biến động.
+
+Hãy làm theo quy trình:
+1. Xác định bối cảnh chính.
+2. Xác định 3 yếu tố tác động đến tâm lý xã hội.
+3. Rút ra nhận định tổng quát.
+4. Viết thành đoạn văn khoảng 300 từ.
+5. Kiểm tra lại để tránh sáo rỗng, khẩu hiệu và suy diễn quá mức.</code></pre>
+
+          <h4>Lợi ích của workflow</h4>
+          <ul>
+            <li>Giảm số lần hỏi lại.</li>
+            <li>Tăng tính logic.</li>
+            <li>Giúp ChatGPT hiểu mục tiêu cuối cùng.</li>
+            <li>Tạo kết quả đầy đủ hơn.</li>
+            <li>Dễ dùng lại cho các nhiệm vụ tương tự.</li>
+          </ul>
+        </section>
+
+        <section id="thinking-partner" class="section-card searchable">
+          <div class="section-head">
+            <div class="section-index">4</div>
+            <div>
+              <h3>Trụ cột 4: Thinking Partner</h3>
+              <p>Không chỉ dùng ChatGPT để viết, hãy dùng để phản biện, phát hiện điểm yếu và mở rộng góc nhìn.</p>
+            </div>
+          </div>
+
+          <div class="grid two">
+            <div class="mini-card">
+              <h4>ChatGPT có thể hỗ trợ tư duy bằng cách</h4>
+              <ul>
+                <li>Phản biện ý tưởng.</li>
+                <li>Phát hiện điểm yếu trong lập luận.</li>
+                <li>Đề xuất góc nhìn khác.</li>
+                <li>So sánh các phương án.</li>
+                <li>Mô phỏng phản ứng của người đọc.</li>
+              </ul>
+            </div>
+            <div class="mini-card">
+              <h4>Lợi ích</h4>
+              <ul>
+                <li>Tránh tư duy một chiều.</li>
+                <li>Tăng chất lượng lập luận.</li>
+                <li>Phát hiện rủi ro truyền thông.</li>
+                <li>Làm nội dung sâu hơn.</li>
+                <li>Giúp người dùng suy nghĩ rõ hơn trước khi viết.</li>
+              </ul>
+            </div>
+          </div>
+
+          <h4>Prompt phản biện</h4>
+          <pre><code>Hãy phản biện đoạn phân tích sau.
+Tập trung vào:
+- Điểm còn yếu trong lập luận
+- Chỗ có thể bị hiểu sai
+- Chỗ thiếu bằng chứng
+- Cách làm cho đoạn văn thuyết phục hơn</code></pre>
+
+          <h4>Prompt phân tích đa chiều</h4>
+          <pre><code>Hãy phân tích vấn đề này dưới 3 góc nhìn:
+1. Góc nhìn ủng hộ
+2. Góc nhìn trung lập
+3. Góc nhìn phản biện
+
+Sau đó đánh giá góc nhìn nào có sức thuyết phục nhất và vì sao.</code></pre>
+
+          <h4>Prompt mô phỏng người đọc</h4>
+          <pre><code>Hãy đọc đoạn văn sau dưới góc nhìn của:
+- Người dân bình thường
+- Cán bộ quản lý
+- Người có quan điểm hoài nghi
+
+Sau đó chỉ ra đoạn nào dễ tạo đồng thuận và đoạn nào có thể gây tranh luận.</code></pre>
+        </section>
+
+        <section id="quy-trinh" class="section-card searchable">
+          <div class="section-head">
+            <div class="section-index">V</div>
+            <div>
+              <h3>Quy trình làm việc mẫu với ChatGPT Plus</h3>
+              <p>Một quy trình 6 bước để biến yêu cầu ban đầu thành output có thể dùng được.</p>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Bước</th><th>Nội dung</th><th>Câu hỏi cần trả lời</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>Xác định mục tiêu</td><td>Tôi muốn tạo ra sản phẩm gì? Ai sẽ đọc? Dùng để làm gì?</td></tr>
+                <tr><td>2</td><td>Chọn đúng kiểu trợ lý</td><td>Biên tập viên, chuyên gia phân tích, cố vấn chiến lược, người phản biện?</td></tr>
+                <tr><td>3</td><td>Cung cấp dữ liệu đầu vào</td><td>Ý tưởng sơ bộ, đoạn văn thô, tài liệu nguồn, bối cảnh, luận điểm?</td></tr>
+                <tr><td>4</td><td>Đưa yêu cầu rõ ràng</td><td>Vai trò, nhiệm vụ, ngữ cảnh, tiêu chí, format, điều cần tránh?</td></tr>
+                <tr><td>5</td><td>Yêu cầu tự kiểm tra</td><td>Đúng trọng tâm, logic, không sáo rỗng, có rủi ro hiểu sai?</td></tr>
+                <tr><td>6</td><td>Tinh chỉnh</td><td>Viết sắc hơn, rút gọn, trang trọng hơn, giảm khẩu hiệu, tăng phân tích?</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h4>Prompt tự kiểm tra</h4>
+          <pre><code>Hãy kiểm tra lại câu trả lời trên theo các tiêu chí:
+- Có đúng trọng tâm không?
+- Có lập luận chặt chẽ không?
+- Có đoạn nào sáo rỗng không?
+- Có chỗ nào cần viết sắc hơn không?
+- Có rủi ro hiểu sai không?</code></pre>
+        </section>
+
+        <section id="prompt-mau" class="section-card searchable">
+          <div class="section-head">
+            <div class="section-index">VI</div>
+            <div>
+              <h3>Các mẫu prompt dùng ngay</h3>
+              <p>Sao chép, thay phần trong ngoặc vuông và dùng ngay cho công việc.</p>
+            </div>
+          </div>
+
+          <h4>1. Prompt viết đoạn phân tích</h4>
+          <pre><code>Hãy đóng vai chuyên gia phân tích chính sách.
+Viết một đoạn phân tích về [chủ đề].
+
+Yêu cầu:
+- Độ dài khoảng [số từ].
+- Giọng văn khách quan, chặt chẽ.
+- Có bối cảnh rõ ràng.
+- Có nhận định tổng quát.
+- Không dùng khẩu hiệu.
+- Không viết quá cảm tính.
+
+Đối tượng đọc:
+[mô tả đối tượng]</code></pre>
+
+          <h4>2. Prompt nâng cấp văn bản</h4>
+          <pre><code>Dưới đây là đoạn văn bản thô.
+Hãy viết lại để mạch lạc, sắc sảo và chuyên nghiệp hơn.
+
+Yêu cầu:
+- Giữ nguyên ý chính.
+- Tăng tính logic.
+- Giảm câu rườm rà.
+- Tránh sáo ngữ.
+- Không làm thay đổi tinh thần nội dung.
+
+Văn bản:
+[dán văn bản vào đây]</code></pre>
+
+          <h4>3. Prompt tóm tắt tài liệu</h4>
+          <pre><code>Hãy tóm tắt tài liệu sau.
+
+Yêu cầu:
+- Nêu 5 ý chính.
+- Chỉ ra 3 điểm quan trọng nhất.
+- Tóm tắt bằng ngôn ngữ dễ hiểu.
+- Giữ lại các số liệu hoặc mốc thời gian quan trọng nếu có.
+
+Tài liệu:
+[dán nội dung vào đây]</code></pre>
+
+          <h4>4. Prompt phản biện lập luận</h4>
+          <pre><code>Hãy phản biện lập luận sau.
+
+Yêu cầu:
+- Chỉ ra điểm mạnh.
+- Chỉ ra điểm yếu.
+- Chỉ ra chỗ còn thiếu căn cứ.
+- Đề xuất cách viết lại để thuyết phục hơn.
+
+Lập luận:
+[dán nội dung vào đây]</code></pre>
+
+          <h4>5. Prompt tạo dàn ý</h4>
+          <pre><code>Hãy xây dựng dàn ý cho bài viết về [chủ đề].
+
+Yêu cầu:
+- Có mở bài, thân bài, kết luận.
+- Thân bài gồm 3 đến 5 luận điểm.
+- Mỗi luận điểm có giải thích ngắn.
+- Giọng văn phù hợp với tài liệu nội bộ.</code></pre>
+
+          <h4>6. Prompt biến ý thô thành văn bản hoàn chỉnh</h4>
+          <pre><code>Tôi có các ý thô sau:
+[dán ý thô]
+
+Hãy biến các ý trên thành một đoạn văn hoàn chỉnh.
+
+Yêu cầu:
+- Mạch văn tự nhiên.
+- Có tính liên kết.
+- Không thêm thông tin không có cơ sở.
+- Giọng văn trang trọng, rõ ràng.
+- Độ dài khoảng [số từ].</code></pre>
+        </section>
+
+        <section id="kiem-soat" class="section-card searchable">
+          <div class="section-head">
+            <div class="section-index">VII</div>
+            <div>
+              <h3>Cách kiểm soát chất lượng output</h3>
+              <p>Output đầu tiên thường chỉ là bản nháp tốt. Giá trị nằm ở rà soát và tinh chỉnh.</p>
+            </div>
+          </div>
+
+          <div class="grid two">
+            <div class="mini-card"><h4>1. Đúng trọng tâm</h4><p>Câu trả lời đã đúng yêu cầu chưa? Có bị lan man không? Có phần nào không cần thiết không?</p></div>
+            <div class="mini-card"><h4>2. Logic</h4><p>Các ý có liên kết với nhau không? Kết luận có đi ra từ phân tích không? Có nhảy cóc lập luận không?</p></div>
+            <div class="mini-card"><h4>3. Văn phong</h4><p>Giọng văn có đúng đối tượng đọc không? Có quá khô, quá cảm tính hoặc quá khẩu hiệu không?</p></div>
+            <div class="mini-card"><h4>4. Rủi ro thông tin</h4><p>Với thời sự, chính sách, số liệu hoặc pháp lý, cần kiểm tra lại nguồn.</p></div>
+          </div>
+
+          <h4>Prompt rà soát</h4>
+          <pre><code>Hãy rà soát lại câu trả lời trên.
+Chỉ ra:
+- 3 điểm mạnh
+- 3 điểm cần cải thiện
+- Phiên bản viết lại tốt hơn</code></pre>
+        </section>
+
+        <section id="loi-tranh" class="section-card searchable">
+          <div class="section-head">
+            <div class="section-index">VIII</div>
+            <div>
+              <h3>Các lỗi cần tránh</h3>
+              <p>Những lỗi nhỏ trong cách hỏi có thể làm chất lượng output giảm mạnh.</p>
+            </div>
+          </div>
+
+          <div class="grid two">
+            <div class="callout red"><h4>1. Hỏi quá ngắn</h4><pre><code>Viết bài về chủ đề này.</code></pre><p>Không rõ chủ đề, độ dài, giọng văn, người đọc và mục đích.</p></div>
+            <div class="callout red"><h4>2. Không cung cấp ngữ cảnh</h4><p>ChatGPT không thể đoán chính xác bối cảnh công việc nếu người dùng không nói rõ.</p></div>
+            <div class="callout red"><h4>3. Dùng ngay output đầu tiên</h4><p>Output đầu tiên thường chỉ là bản nháp tốt, cần chỉnh tiếp để đạt chất lượng cao hơn.</p></div>
+            <div class="callout red"><h4>4. Không lưu prompt tốt</h4><p>Nếu một prompt cho kết quả tốt, nên lưu lại để dùng tiếp.</p></div>
+          </div>
+
+          <div class="callout blue">
+            <h4>5. Không kiểm tra thông tin</h4>
+            <p>Đặc biệt với số liệu, văn bản pháp lý, thông tin thời sự, tên người, chức vụ, mốc thời gian và chính sách mới.</p>
+          </div>
+        </section>
+
+        <section id="thu-vien" class="section-card searchable">
+          <div class="section-head">
+            <div class="section-index">IX</div>
+            <div>
+              <h3>Gợi ý tổ chức thư viện prompt cá nhân</h3>
+              <p>Prompt tốt nên được lưu lại và chia nhóm để tái sử dụng.</p>
+            </div>
+          </div>
+
+          <div class="grid three">
+            <div class="mini-card"><h4>Viết nội dung</h4><div class="tag-list"><span class="tag">Mở bài</span><span class="tag">Kết luận</span><span class="tag">Viết lại</span><span class="tag">Rút gọn</span></div></div>
+            <div class="mini-card"><h4>Phân tích</h4><div class="tag-list"><span class="tag">Tình hình</span><span class="tag">Nguyên nhân</span><span class="tag">Tác động</span><span class="tag">Rủi ro</span></div></div>
+            <div class="mini-card"><h4>Phản biện</h4><div class="tag-list"><span class="tag">Điểm yếu</span><span class="tag">Trái chiều</span><span class="tag">Thuyết phục</span></div></div>
+            <div class="mini-card"><h4>Tóm tắt</h4><div class="tag-list"><span class="tag">Ý chính</span><span class="tag">Bảng so sánh</span><span class="tag">Executive summary</span></div></div>
+            <div class="mini-card"><h4>Biên tập</h4><div class="tag-list"><span class="tag">Văn phong</span><span class="tag">Logic</span><span class="tag">Sắc câu chữ</span><span class="tag">Giảm sáo ngữ</span></div></div>
+          </div>
+        </section>
+
+        <section id="team" class="section-card searchable">
+          <div class="section-head">
+            <div class="section-index">X</div>
+            <div>
+              <h3>Mô hình ứng dụng trong team</h3>
+              <p>Mục tiêu không phải để mọi người dùng ChatGPT giống nhau hoàn toàn, mà là thống nhất cách đặt yêu cầu và kiểm soát output.</p>
+            </div>
+          </div>
+
+          <div class="grid two">
+            <div class="mini-card">
+              <h4>Mục tiêu training team</h4>
+              <ul>
+                <li>Thống nhất cách đặt yêu cầu.</li>
+                <li>Giảm chất lượng output phụ thuộc vào từng cá nhân.</li>
+                <li>Tăng tốc xử lý công việc.</li>
+                <li>Chuẩn hóa quy trình viết, phân tích và rà soát.</li>
+                <li>Tạo văn hóa dùng AI có kiểm soát.</li>
+              </ul>
+            </div>
+            <div class="mini-card">
+              <h4>Nội dung nên thống nhất</h4>
+              <ul>
+                <li>Bộ prompt dùng chung.</li>
+                <li>Quy chuẩn văn phong.</li>
+                <li>Format báo cáo.</li>
+                <li>Cách kiểm tra thông tin.</li>
+                <li>Cách lưu phiên bản tốt.</li>
+                <li>Quy định không nhập dữ liệu nhạy cảm nếu chưa được phép.</li>
+              </ul>
+            </div>
+          </div>
+
+          <h4>Cách triển khai trong team</h4>
+          <pre><code>Bước 1:
+Chọn 3 đến 5 tác vụ thường xuyên nhất trong team.
+
+Bước 2:
+Viết prompt chuẩn cho từng tác vụ.
+
+Bước 3:
+Chạy thử với nhiều người, so sánh output.
+
+Bước 4:
+Chỉnh prompt và đưa vào thư viện dùng chung.</code></pre>
+
+          <h4>Ví dụ tác vụ nên chuẩn hóa</h4>
+          <div class="tag-list">
+            <span class="tag">Viết báo cáo ngắn</span>
+            <span class="tag">Tóm tắt tài liệu</span>
+            <span class="tag">Soạn dàn ý</span>
+            <span class="tag">Phân tích tình hình</span>
+            <span class="tag">Chỉnh sửa văn bản</span>
+            <span class="tag">Rà soát lập luận</span>
+            <span class="tag">Tạo nội dung truyền thông</span>
+          </div>
+        </section>
+
+        <section id="checklist" class="section-card searchable">
+          <div class="section-head">
+            <div class="section-index">XI</div>
+            <div>
+              <h3>Checklist trước khi gửi yêu cầu</h3>
+              <p>Dùng checklist này để tăng xác suất nhận được câu trả lời đúng ý ngay từ đầu.</p>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Câu hỏi kiểm tra</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>Tôi đã nói rõ bối cảnh chưa?</td></tr>
+                <tr><td>2</td><td>Tôi đã nói rõ vai trò ChatGPT cần đóng chưa?</td></tr>
+                <tr><td>3</td><td>Tôi đã nói rõ nhiệm vụ chưa?</td></tr>
+                <tr><td>4</td><td>Tôi đã nói rõ đối tượng đọc chưa?</td></tr>
+                <tr><td>5</td><td>Tôi đã nói rõ độ dài chưa?</td></tr>
+                <tr><td>6</td><td>Tôi đã nói rõ văn phong chưa?</td></tr>
+                <tr><td>7</td><td>Tôi đã nói rõ format đầu ra chưa?</td></tr>
+                <tr><td>8</td><td>Tôi đã nói rõ điều cần tránh chưa?</td></tr>
+                <tr><td>9</td><td>Tôi đã cung cấp dữ liệu đầu vào đủ chưa?</td></tr>
+                <tr><td>10</td><td>Tôi có cần yêu cầu ChatGPT tự kiểm tra lại không?</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="tong-ket" class="section-card searchable">
+          <div class="section-head">
+            <div class="section-index">XII</div>
+            <div>
+              <h3>Công thức tổng quát & kết luận</h3>
+              <p>Hiệu quả không nằm ở việc hỏi thật nhiều, mà nằm ở việc hỏi đúng cách.</p>
+            </div>
+          </div>
+
+          <h4>Một prompt tốt thường có dạng</h4>
+          <pre><code>Hãy đóng vai [vai trò].
+
+Bối cảnh:
+[mô tả bối cảnh]
+
+Nhiệm vụ:
+[việc cần làm]
+
+Yêu cầu:
+- [tiêu chí 1]
+- [tiêu chí 2]
+- [tiêu chí 3]
+
+Format đầu ra:
+[cấu trúc mong muốn]
+
+Điều cần tránh:
+- [lỗi cần tránh 1]
+- [lỗi cần tránh 2]
+
+Dữ liệu đầu vào:
+[nội dung cần xử lý]</code></pre>
+
+          <div class="callout green">
+            <h4>Công thức cốt lõi</h4>
+            <pre><code>ChatGPT Plus hiệu quả
+=
+Vai trò rõ ràng
++
+Prompt chuẩn hóa
++
+Workflow hợp lý
++
+Kiểm soát chất lượng
++
+Tư duy phản biện của người dùng</code></pre>
+          </div>
+
+          <p>Người dùng hiệu quả là người biết xác định rõ mục tiêu, cung cấp đủ ngữ cảnh, giao vai trò phù hợp, chuẩn hóa prompt, tạo workflow, kiểm tra lại output, lưu và cải tiến cách làm.</p>
+          <p>ChatGPT Plus cá nhân có thể trở thành một hệ thống làm việc AI cá nhân nếu được sử dụng đúng cách.</p>
+        </section>
+
+        <footer class="footer">
+          <p>Website tĩnh HTML/CSS/JS — có thể đưa trực tiếp lên GitHub Pages.</p>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const body = document.body;
+    const menuBtn = document.getElementById('menuBtn');
+    const overlay = document.getElementById('mobileOverlay');
+    const searchInput = document.getElementById('searchInput');
+    const progress = document.getElementById('readingProgress');
+    const sections = [...document.querySelectorAll('section[id]')];
+    const navLinks = [...document.querySelectorAll('.nav a')];
+
+    function closeSidebar() {
+      body.classList.remove('sidebar-open');
+    }
+
+    menuBtn?.addEventListener('click', () => body.classList.toggle('sidebar-open'));
+    overlay?.addEventListener('click', closeSidebar);
+    navLinks.forEach(link => link.addEventListener('click', closeSidebar));
+
+    function updateProgress() {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      progress.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+    }
+
+    function updateActiveNav() {
+      const offset = 130;
+      let current = sections[0]?.id;
+      for (const section of sections) {
+        if (section.offsetTop - offset <= window.scrollY) {
+          current = section.id;
+        }
+      }
+      navLinks.forEach(link => {
+        link.classList.toggle('active', link.getAttribute('href') === `#${current}`);
+      });
+    }
+
+    window.addEventListener('scroll', () => {
+      updateProgress();
+      updateActiveNav();
+    }, { passive: true });
+
+    searchInput?.addEventListener('input', (event) => {
+      const keyword = event.target.value.trim().toLowerCase();
+      const cards = [...document.querySelectorAll('.searchable')];
+      cards.forEach(card => {
+        const text = card.textContent.toLowerCase();
+        card.classList.toggle('hidden-by-search', keyword && !text.includes(keyword));
+      });
+    });
+
+    updateProgress();
+    updateActiveNav();
+  </script>
+</body>
+</html>
